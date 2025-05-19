@@ -25,6 +25,10 @@
       "matches": ["<all_urls>"],
       "js": ["content.js"],
       "css": ["content.css"]
+    },
+    {
+      "matches": ["*://mail.google.com/*"],
+      "js": ["gmail-integration.js"]
     }
   ],
   "options_page": "options.html"
