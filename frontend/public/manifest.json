@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "AI Text Assistant",
   "version": "1.0.0",
-  "description": "AI-powered text enhancement with multiple providers",
+  "description": "AI-powered text enhancement with translation, summarization, simplification, and tone adjustment using multiple AI providers",
   "permissions": ["storage", "contextMenus", "activeTab"],
   "action": {
     "default_popup": "popup.html",
