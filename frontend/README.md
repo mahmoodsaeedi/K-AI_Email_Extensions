@@ -11,6 +11,10 @@ A Chrome extension that provides AI-powered text operations (translate, improve,
   - Summarize lengthy content
   - Simplify complex text
   - Adjust tone (formal or casual)
+- **Gmail Integration**:
+  - AI-powered email replies in the same language and tone as the original
+  - "AI Reply" button appears in Gmail compose window
+  - Analyzes original email content for context-aware responses
 - **User-friendly Interface**:
   - Select text → See popup menu → Choose operation → View results
   - Minimalist design with line icons
@@ -50,6 +54,8 @@ A Chrome extension that provides AI-powered text operations (translate, improve,
 
 ## Usage
 
+### General Text Operations
+
 1. Select text on any webpage
 2. A popup menu will appear near your selection
 3. Choose an operation:
@@ -63,9 +69,20 @@ A Chrome extension that provides AI-powered text operations (translate, improve,
 
 Alternatively, right-click on selected text and choose "AI Text Assistant" from the context menu.
 
+### Gmail Integration
+
+1. When composing a reply in Gmail, you'll see an "AI Reply" button in the compose toolbar
+2. Click the button to open the AI Reply dialog
+3. Enter instructions for how you want to respond (e.g., "Agree with the proposal" or "Politely decline")
+4. Check options to maintain the same language and/or tone as the original email
+5. Click "Generate Reply" to create a response
+6. Review the generated reply and click "Use This Reply" to insert it into your compose area
+
 ## Demo
 
-To see a demonstration of how the extension works without installing it, open `test_page.html` in a browser.
+To see a demonstration of how the extension works without installing it:
+- Open `test_page.html` for general text operations demo
+- Open `gmail_demo.html` for Gmail integration demo
 
 ## Building from Source
 
