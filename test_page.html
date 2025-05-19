@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Page for AI Text Assistant</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    h1 {
+      color: #333;
+    }
+    p {
+      margin-bottom: 16px;
+    }
+    .test-area {
+      background-color: #f5f5f5;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    .instructions {
+      background-color: #e6f7ff;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    button {
+      background-color: #0066ff;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #0055e5;
+    }
+  </style>
+</head>
+<body>
+  <h1>Test Page for AI Text Assistant</h1>
+  
+  <div class="instructions">
+    <h2>Instructions:</h2>
+    <p>This page is for testing the AI Text Assistant Chrome extension. Select text in the area below to trigger the extension's popup menu.</p>
+  </div>
+  
+  <div class="test-area">
+    <h3>Sample Text for Testing</h3>
+    <p>The quick brown fox jumps over the lazy dog. This pangram contains all the letters of the English alphabet.</p>
+    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam auctor, nisl eget ultricies tincidunt, nisl nisl aliquam nisl, eget ultricies nisl nisl eget nisl.</p>
+    <p>Select this text to test the AI Text Assistant extension. You should see a popup menu with options like Translate, Improve Text, Summarize, Simplify, and Adjust Tone.</p>
+  </div>
+  
+  <div>
+    <h3>Manual Testing</h3>
+    <p>Since we can't fully simulate Chrome extension behavior in this environment, we'll create some buttons to simulate the extension's functionality:</p>
+    <button id="simulateTranslate">Simulate Translate</button>
+    <button id="simulateImprove">Simulate Improve</button>
+    <button id="simulateSummarize">Simulate Summarize</button>
+    <button id="simulateSimplify">Simulate Simplify</button>
+    <button id="simulateTone">Simulate Adjust Tone</button>
+  </div>
+  
+  <div id="result" style="margin-top: 20px; display: none;">
+    <h3>Simulated Result:</h3>
+    <div id="loading" style="display: none;">
+      <p>Processing... <span class="spinner">⏳</span></p>
+    </div>
+    <div id="content" style="background-color: white; padding: 15px; border-radius: 8px; border: 1px solid #ddd;"></div>
+    <button id="copyResult" style="margin-top: 10px;">Copy to Clipboard</button>
+  </div>
+
+  <script>
+    // Get selected text
+    function getSelectedText() {
+      return window.getSelection().toString();
+    }
+    
+    // Simulate extension functionality
+    document.querySelectorAll('button[id^="simulate"]').forEach(button => {
+      button.addEventListener('click', () => {
+        const selectedText = getSelectedText();
+        if (!selectedText) {
+          alert('Please select some text first!');
+          return;
+        }
+        
+        const operation = button.id.replace('simulate', '');
+        simulateOperation(selectedText, operation);
+      });
+    });
+    
+    function simulateOperation(text, operation) {
+      const resultDiv = document.getElementById('result');
+      const loadingDiv = document.getElementById('loading');
+      const contentDiv = document.getElementById('content');
+      
+      // Show result area and loading indicator
+      resultDiv.style.display = 'block';
+      loadingDiv.style.display = 'block';
+      contentDiv.innerHTML = '';
+      
+      // Simulate API call delay
+      setTimeout(() => {
+        loadingDiv.style.display = 'none';
+        
+        // Generate fake result based on operation
+        let result = '';
+        switch(operation) {
+          case 'Translate':
+            result = `Translated text: Le rapide renard brun saute par-dessus le chien paresseux.`;
+            break;
+          case 'Improve':
+            result = `Improved text: The agile auburn fox leaps over the indolent canine.`;
+            break;
+          case 'Summarize':
+            result = `Summary: A fox jumps over a dog, demonstrating all English letters.`;
+            break;
+          case 'Simplify':
+            result = `Simplified: A quick fox jumps over a lazy dog.`;
+            break;
+          case 'Tone':
+            result = `Adjusted tone (Professional): The quick brown fox efficiently traverses over the inactive canine.`;
+            break;
+          default:
+            result = `Processed text: ${text}`;
+        }
+        
+        contentDiv.textContent = result;
+      }, 1500);
+    }
+    
+    // Copy result to clipboard
+    document.getElementById('copyResult').addEventListener('click', () => {
+      const content = document.getElementById('content').textContent;
+      navigator.clipboard.writeText(content)
+        .then(() => {
+          alert('Copied to clipboard!');
+        })
+        .catch(err => {
+          console.error('Failed to copy: ', err);
+          alert('Failed to copy to clipboard. Please copy manually.');
+        });
+    });
+  </script>
+</body>
+</html>
