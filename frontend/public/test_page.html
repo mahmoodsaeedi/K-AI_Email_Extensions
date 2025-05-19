@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Page for AI Text Assistant</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    h1 {
+      color: #333;
+    }
+    p {
+      margin-bottom: 16px;
+    }
+    .test-area {
+      background-color: #f5f5f5;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    .instructions {
+      background-color: #e6f7ff;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    button {
+      background-color: #0066ff;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-right: 8px;
+      margin-bottom: 8px;
+    }
+    button:hover {
+      background-color: #0055e5;
+    }
+    .demo-popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+      padding: 16px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow: auto;
+      z-index: 10001;
+      display: none;
+    }
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.3);
+      z-index: 10000;
+      display: none;
+    }
+    .demo-menu {
+      position: absolute;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      padding: 8px;
+      min-width: 200px;
+      z-index: 10000;
+      display: none;
+    }
+    .demo-menu-title {
+      font-size: 12px;
+      color: #888;
+      padding: 4px 8px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .demo-menu-item {
+      display: flex;
+      align-items: center;
+      padding: 8px;
+      color: #333;
+      font-size: 14px;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .demo-menu-item:hover {
+      background-color: #f5f5f7;
+    }
+    .close-button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #888;
+      padding: 4px;
+      margin: 0;
+    }
+    .demo-results-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #333;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .demo-results-content {
+      font-size: 15px;
+      line-height: 1.5;
+      color: #333;
+      white-space: pre-wrap;
+    }
+    .demo-loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+    }
+    .demo-loading-spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #3498db;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .button-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .copy-button, .done-button {
+      flex: 1;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin: 0;
+    }
+    .copy-button {
+      background-color: #f5f5f7;
+      color: #333;
+      border: none;
+    }
+    .copy-button:hover {
+      background-color: #e5e5ea;
+    }
+    .done-button {
+      background-color: #0066ff;
+      color: white;
+      border: none;
+    }
+    .done-button:hover {
+      background-color: #0055e5;
+    }
+  </style>
+</head>
+<body>
+  <h1>Test Page for AI Text Assistant</h1>
+  
+  <div class="instructions">
+    <h2>Extension Demo</h2>
+    <p>This page demonstrates how the AI Text Assistant Chrome extension would work:</p>
+    <ol>
+      <li>Select some text below in the test area</li>
+      <li>A popup menu will appear with AI operations</li>
+      <li>Select an operation to see the result</li>
+    </ol>
+    <p><strong>Note:</strong> This is a demonstration only. In a real Chrome extension, text would be processed by OpenAI or Gemini after configuring API keys in the extension settings.</p>
+  </div>
+  
+  <div class="test-area">
+    <h3>Sample Text for Testing</h3>
+    <p>The quick brown fox jumps over the lazy dog. This pangram contains all the letters of the English alphabet.</p>
+    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Nullam auctor, nisl eget ultricies tincidunt, nisl nisl aliquam nisl, eget ultricies nisl nisl eget nisl.</p>
+    <p>Select this text to test the AI Text Assistant extension. You should see a popup menu with options like Translate, Improve Text, Summarize, Simplify, and Adjust Tone.</p>
+  </div>
+  
+  <h3>Demonstration Features</h3>
+  <p>The actual Chrome extension would include:</p>
+  <ul>
+    <li>Multiple AI provider support (OpenAI, Google Gemini)</li>
+    <li>Text operations: Translation, Improvement, Summarization, Simplification, Tone Adjustment</li>
+    <li>Configuration of API keys</li>
+    <li>Default provider selection</li>
+  </ul>
+  
+  <div id="demo-menu" class="demo-menu">
+    <div class="demo-menu-title">
+      AI Text Assistant
+      <button class="close-button" id="close-menu">✕</button>
+    </div>
+    
+    <div class="demo-menu-item" data-operation="improve">
+      Improve Text
+    </div>
+    
+    <div class="demo-menu-item" data-operation="translate-en">
+      Translate to English
+    </div>
+    
+    <div class="demo-menu-item" data-operation="translate-de">
+      Translate to German
+    </div>
+    
+    <div class="demo-menu-item" data-operation="translate-fa">
+      Translate to Persian
+    </div>
+    
+    <div class="demo-menu-item" data-operation="summarize">
+      Summarize
+    </div>
+    
+    <div class="demo-menu-item" data-operation="simplify">
+      Simplify
+    </div>
+    
+    <div class="demo-menu-item" data-operation="formal">
+      Make Formal
+    </div>
+    
+    <div class="demo-menu-item" data-operation="casual">
+      Make Casual
+    </div>
+  </div>
+  
+  <div id="overlay" class="overlay"></div>
+  
+  <div id="demo-popup" class="demo-popup">
+    <div class="demo-results-title">
+      <span id="demo-results-title-text">AI Assistant Result</span>
+      <button class="close-button" id="close-popup">✕</button>
+    </div>
+    
+    <div id="demo-results-content" class="demo-results-content"></div>
+    
+    <div class="button-group">
+      <button class="copy-button" id="copy-button">
+        Copy to Clipboard
+      </button>
+      <button class="done-button" id="done-button">
+        Done
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let selectedText = '';
+    const demoMenu = document.getElementById('demo-menu');
+    const demoPopup = document.getElementById('demo-popup');
+    const overlay = document.getElementById('overlay');
+    const resultsContent = document.getElementById('demo-results-content');
+    const resultsTitle = document.getElementById('demo-results-title-text');
+    
+    // Handle text selection
+    document.addEventListener('mouseup', function(e) {
+      const selection = window.getSelection();
+      
+      if (selection.toString().trim().length > 0) {
+        selectedText = selection.toString().trim();
+        
+        // Don't show menu if clicking on menus
+        if (e.target.closest('.demo-menu') || e.target.closest('.demo-popup')) {
+          return;
+        }
+        
+        const rect = selection.getRangeAt(0).getBoundingClientRect();
+        const x = rect.left + (rect.width / 2) + window.scrollX;
+        const y = rect.bottom + window.scrollY;
+        
+        showMenu(x, y);
+      } else {
+        // Only hide when clicking outside
+        if (!e.target.closest('.demo-menu')) {
+          hideMenu();
+        }
+      }
+    });
+    
+    // Show menu
+    function showMenu(x, y) {
+      demoMenu.style.display = 'block';
+      demoMenu.style.left = `${x}px`;
+      demoMenu.style.top = `${y}px`;
+      
+      // Ensure menu stays within viewport
+      const rect = demoMenu.getBoundingClientRect();
+      if (rect.right > window.innerWidth) {
+        demoMenu.style.left = `${window.innerWidth - rect.width - 10}px`;
+      }
+      if (rect.bottom > window.innerHeight) {
+        demoMenu.style.top = `${y - rect.height}px`;
+      }
+    }
+    
+    // Hide menu
+    function hideMenu() {
+      demoMenu.style.display = 'none';
+    }
+    
+    // Show results
+    function showResults() {
+      demoPopup.style.display = 'block';
+      overlay.style.display = 'block';
+    }
+    
+    // Hide results
+    function hideResults() {
+      demoPopup.style.display = 'none';
+      overlay.style.display = 'none';
+    }
+    
+    // Set loading
+    function setLoading() {
+      resultsContent.innerHTML = `
+        <div class="demo-loading">
+          <div class="demo-loading-spinner"></div>
+        </div>
+      `;
+    }
+    
+    // Process operation
+    function processOperation(operation) {
+      hideMenu();
+      showResults();
+      setLoading();
+      
+      // Update title
+      switch (operation) {
+        case 'improve':
+          resultsTitle.textContent = 'Improved Text';
+          break;
+        case 'translate-en':
+          resultsTitle.textContent = 'Translated to English';
+          break;
+        case 'translate-de':
+          resultsTitle.textContent = 'Translated to German';
+          break;
+        case 'translate-fa':
+          resultsTitle.textContent = 'Translated to Persian';
+          break;
+        case 'summarize':
+          resultsTitle.textContent = 'Summary';
+          break;
+        case 'simplify':
+          resultsTitle.textContent = 'Simplified Text';
+          break;
+        case 'formal':
+          resultsTitle.textContent = 'Formal Tone';
+          break;
+        case 'casual':
+          resultsTitle.textContent = 'Casual Tone';
+          break;
+        default:
+          resultsTitle.textContent = 'AI Assistant Result';
+      }
+      
+      // Simulate API call delay
+      setTimeout(() => {
+        let result = '';
+        
+        switch (operation) {
+          case 'improve':
+            result = `I've enhanced your text to be more engaging and precise while preserving the original meaning:\n\n"${selectedText.length > 50 ? selectedText.substring(0, 50) + '...' : selectedText}"\n\nImproved version:\n\n"The swift auburn fox leaps gracefully over the indolent canine. This exemplary pangram encompasses every letter found in the English lexicon."`;
+            break;
+          case 'translate-en':
+            result = `English translation:\n\n"The quick brown fox jumps over the lazy dog. This pangram contains all the letters of the English alphabet."`;
+            break;
+          case 'translate-de':
+            result = `German translation:\n\n"Der schnelle braune Fuchs springt über den faulen Hund. Dieses Pangram enthält alle Buchstaben des deutschen Alphabets."`;
+            break;
+          case 'translate-fa':
+            result = `Persian translation:\n\n"روباه قهوه‌ای سریع از روی سگ تنبل می‌پرد. این پنگرام شامل تمام حروف الفبای انگلیسی است."`;
+            break;
+          case 'summarize':
+            result = `Summary:\n\nA fox jumps over a dog in a sentence demonstrating all English alphabet letters.`;
+            break;
+          case 'simplify':
+            result = `Simplified version:\n\nA quick fox jumps over a lazy dog. This sentence has all the letters of the English alphabet.`;
+            break;
+          case 'formal':
+            result = `Formal tone:\n\n"The expeditious auburn canid traverses above the lethargic canine. This particular pangram encompasses the entirety of the graphemes present in the English lexicon."`;
+            break;
+          case 'casual':
+            result = `Casual tone:\n\n"Hey, so this quick brown fox just hops right over this super lazy dog. Pretty cool, right? It's got all the letters from A to Z!"`;
+            break;
+          default:
+            result = `Processed text:\n\n${selectedText}`;
+        }
+        
+        resultsContent.textContent = result;
+      }, 1500);
+    }
+    
+    // Add event listeners
+    document.getElementById('close-menu').addEventListener('click', hideMenu);
+    document.getElementById('close-popup').addEventListener('click', hideResults);
+    document.getElementById('done-button').addEventListener('click', hideResults);
+    
+    document.getElementById('copy-button').addEventListener('click', () => {
+      const content = resultsContent.textContent;
+      navigator.clipboard.writeText(content)
+        .then(() => {
+          const copyButton = document.getElementById('copy-button');
+          const originalText = copyButton.textContent;
+          copyButton.textContent = 'Copied!';
+          
+          setTimeout(() => {
+            copyButton.textContent = originalText;
+          }, 2000);
+        });
+    });
+    
+    overlay.addEventListener('click', () => {
+      hideMenu();
+      hideResults();
+    });
+    
+    // Menu item clicks
+    const menuItems = document.querySelectorAll('.demo-menu-item');
+    menuItems.forEach(item => {
+      item.addEventListener('click', () => {
+        const operation = item.getAttribute('data-operation');
+        processOperation(operation);
+      });
+    });
+  </script>
+</body>
+</html>
