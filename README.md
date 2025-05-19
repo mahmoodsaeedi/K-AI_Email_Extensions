@@ -1,83 +1,70 @@
-Summary: # AI Text Assistant Chrome Extension - Project Summary
+AI Text Assistant Chrome Extension
+A Chrome extension that provides AI-powered text operations (translate, improve, summarize, simplify, adjust tone) using multiple AI providers (OpenAI, Google Gemini).
 
-I've created a fully functional Chrome extension that fulfills all the requirements specified. The extension allows users to perform AI-powered text operations including translation, improvement, summarization, simplification, and tone adjustment.
+Features
+Multiple AI Providers: Use OpenAI or Google Gemini for text processing
+Text Operations:
+Translate to English, German, or Persian
+Improve text quality and clarity
+Summarize lengthy content
+Simplify complex text
+Adjust tone (formal or casual)
+User-friendly Interface:
+Select text → See popup menu → Choose operation → View results
+Minimalist design with line icons
+Results displayed in popup (not just copied to clipboard)
+Configuration:
+Set default AI provider
+Configure API keys for each provider
+Installation
+For Development
+Clone this repository
+Run yarn install to install dependencies
+Run yarn build to build the extension
+Open Chrome and navigate to chrome://extensions/
+Enable "Developer mode" in the top-right corner
+Click "Load unpacked" and select the build directory
+For Users
+Download the extension package
+Extract the zip file
+Open Chrome and navigate to chrome://extensions/
+Enable "Developer mode" in the top-right corner
+Click "Load unpacked" and select the extracted directory
+Configuration
+After installing the extension, click the extension icon in the toolbar
+Click the "Settings" button
+Enter your API keys:
+OpenAI API key (from OpenAI Dashboard)
+Google Gemini API key (from Google AI Dashboard)
+Select your default AI provider
+Click "Save"
+Usage
+Select text on any webpage
+A popup menu will appear near your selection
+Choose an operation:
+Improve Text
+Translate (English, German, Persian)
+Summarize
+Simplify
+Adjust Tone (Formal, Casual)
+View the processed result in a popup
+Copy to clipboard if desired
+Alternatively, right-click on selected text and choose "AI Text Assistant" from the context menu.
 
-## Core Functionality Implemented
+Demo
+To see a demonstration of how the extension works without installing it, open test_page.html in a browser.
 
-1. **Text Selection & Menu**: When users select text on any webpage, a popup menu appears with various AI operations.
+Building from Source
+# Install dependencies
+yarn install
 
-2. **Multiple AI Providers**: Support for both OpenAI and Google Gemini APIs.
+# Build the extension
+yarn build
 
-3. **Text Operations**:
+# The extension will be in the 'build' directory
+License
+MIT
 
-- Translation to English, German, and Persian
-
-- Text improvement
-
-- Summarization
-
-- Simplification
-
-- Tone adjustment (formal and casual)
-
-4. **Results Display**: Results are shown in a popup window (not just copied to clipboard).
-
-5. **Loading Indicators**: Visual feedback during API processing.
-
-6. **Configuration**: Options page for managing API keys and selecting a default provider.
-
-## Technical Implementation
-
-- **Manifest V3 Compliant**: Using the latest Chrome extension standards.
-
-- **Component Architecture**:
-
-- Background script for API communication
-
-- Content script for text selection and UI injection
-
-- Popup and options pages with React
-
-- **Minimalist UI**: Clean, macOS-style interface with line icons.
-
-- **Error Handling**: Proper error states for missing API keys and failed requests.
-
-## User Experience
-
-1. User selects text on any webpage
-
-2. A popup menu appears with AI operation options
-
-3. User selects an operation (e.g., "Translate to German")
-
-4. A loading indicator is shown during processing
-
-5. Results appear in a popup with options to copy to clipboard
-
-## Test Environment
-
-I also created a demonstration test page (`test_page.html`) that simulates the extension's functionality in a regular web page, allowing users to test the interaction flow without installing the extension.
-
-## Extension Package
-
-The extension is built and ready for deployment. All necessary files are in the `/app/frontend/build` directory, including:
-
-- manifest.json
-
-- background.js (service worker)
-
-- content.js (content script)
-
-- popup.html/js
-
-- options.html/js/css
-
-To use the extension, a user would:
-
-1. Install the extension in Chrome
-
-2. Configure their OpenAI and/or Gemini API keys
-
-3. Start selecting text and using the AI features
-
-Complete documentation is provided in the README.md file with installation and usage instructions.
+Credits
+React
+Chrome Extension API
