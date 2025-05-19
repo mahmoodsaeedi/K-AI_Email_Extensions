@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gmail Integration Demo - AI Text Assistant</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+      line-height: 1.6;
+    }
+    h1 {
+      color: #333;
+    }
+    p {
+      margin-bottom: 16px;
+    }
+    .demo-area {
+      margin: 30px 0;
+    }
+    .instructions {
+      background-color: #e6f7ff;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+    .gmail-mockup {
+      background: #f8f9fa;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .gmail-header {
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .gmail-subject {
+      font-weight: bold;
+      font-size: 18px;
+    }
+    .gmail-from {
+      color: #666;
+    }
+    .gmail-body {
+      padding: 10px 0;
+    }
+    .gmail-compose {
+      background: white;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 15px;
+      margin-top: 20px;
+    }
+    .gmail-toolbar {
+      display: flex;
+      gap: 10px;
+      padding: 10px 0;
+      border-top: 1px solid #ddd;
+      margin-top: 15px;
+    }
+    .ai-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #0066ff;
+      color: white;
+      cursor: pointer;
+      padding: 0 16px;
+      height: 36px;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+    }
+    .send-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #1a73e8;
+      color: white;
+      cursor: pointer;
+      padding: 0 16px;
+      height: 36px;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+    }
+    .email-dialog {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+      width: 600px;
+      max-width: 90vw;
+      z-index: 10001;
+      display: none;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    .email-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.3);
+      z-index: 10000;
+      display: none;
+    }
+    .email-dialog-title {
+      font-size: 16px;
+      font-weight: 600;
+      padding: 16px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .email-close-button {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #888;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      border-radius: 4px;
+    }
+    .email-close-button:hover {
+      background-color: #f5f5f7;
+      color: #555;
+    }
+    .email-dialog-content {
+      padding: 16px;
+    }
+    .email-instruction-container {
+      margin-bottom: 16px;
+    }
+    .email-instruction-container label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: #555;
+    }
+    .email-instruction {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      background-color: #f8f8fa;
+    }
+    .email-instruction:focus {
+      outline: none;
+      border-color: #0066ff;
+      box-shadow: 0 0 0 2px rgba(0, 102, 255, 0.1);
+    }
+    .email-options {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .email-option {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .email-option label {
+      font-size: 14px;
+      color: #555;
+    }
+    .email-result-container {
+      margin-top: 16px;
+      margin-bottom: 16px;
+      display: none;
+    }
+    .email-result-container label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      color: #555;
+    }
+    .email-result {
+      padding: 12px;
+      background-color: #f8f8fa;
+      border: 1px solid #eee;
+      border-radius: 6px;
+      font-size: 14px;
+      line-height: 1.5;
+      max-height: 200px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .email-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .email-button {
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .email-button-cancel {
+      background-color: #f5f5f7;
+      color: #333;
+    }
+    .email-button-cancel:hover {
+      background-color: #e5e5ea;
+    }
+    .email-button-generate, .email-button-use {
+      background-color: #0066ff;
+      color: white;
+    }
+    .email-button-generate:hover, .email-button-use:hover {
+      background-color: #0055e5;
+    }
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+    }
+    .loading-spinner {
+      width: 24px;
+      height: 24px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #3498db;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .compose-textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-family: Arial, sans-serif;
+      font-size: 14px;
+      resize: vertical;
+    }
+  </style>
+</head>
+<body>
+  <h1>Gmail Integration Demo - AI Text Assistant</h1>
+  
+  <div class="instructions">
+    <h2>Extension Demo</h2>
+    <p>This page demonstrates how the AI Text Assistant Chrome extension would work with Gmail:</p>
+    <ol>
+      <li>The extension detects when you're in Gmail replying to an email</li>
+      <li>An "AI Reply" button appears in the compose toolbar</li>
+      <li>When clicked, it analyzes the original email and asks how you want to reply</li>
+      <li>It generates a response that matches the language and tone of the original email</li>
+    </ol>
+    <p><strong>Note:</strong> This is a demonstration of the interface. In the actual extension, text would be processed by OpenAI or Gemini after configuring API keys in the extension settings.</p>
+  </div>
+  
+  <div class="demo-area">
+    <h2>Gmail Interface Simulation</h2>
+    
+    <div class="gmail-mockup">
+      <div class="gmail-header">
+        <div>
+          <div class="gmail-subject">Proposal for the new project</div>
+          <div class="gmail-from">From: John Smith &lt;john.smith@example.com&gt;</div>
+        </div>
+        <div>Mar 19, 2025</div>
+      </div>
+      
+      <div class="gmail-body">
+        <p>Dear Team,</p>
+        <p>I hope this email finds you well. I wanted to follow up regarding the proposal for our upcoming project that we discussed in our last meeting.</p>
+        <p>After careful consideration, we believe that the timeline should be extended by an additional two weeks to ensure quality delivery. This would allow us to incorporate the extra features requested by the client without compromising on testing.</p>
+        <p>Please review the attached revised timeline and let me know if you have any concerns or suggestions. We need your feedback by Friday at the latest.</p>
+        <p>Kind regards,<br>John Smith<br>Project Manager</p>
+      </div>
+      
+      <div class="gmail-compose">
+        <textarea id="compose-area" class="compose-textarea" placeholder="Reply to John..."></textarea>
+        
+        <div class="gmail-toolbar">
+          <button id="ai-reply-button" class="ai-button">AI Reply</button>
+          <button class="send-button">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div id="email-dialog" class="email-dialog">
+    <div class="email-dialog-title">
+      <span>Generate AI Email Reply</span>
+      <button id="email-close" class="email-close-button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+    
+    <div class="email-dialog-content">
+      <div class="email-instruction-container">
+        <label for="email-instruction">How would you like to reply?</label>
+        <input type="text" id="email-instruction" class="email-instruction" placeholder="e.g., 'Agree with the timeline extension' or 'Suggest an alternative solution'">
+      </div>
+      
+      <div class="email-options">
+        <div class="email-option">
+          <input type="checkbox" id="same-language" checked>
+          <label for="same-language">Maintain same language</label>
+        </div>
+        <div class="email-option">
+          <input type="checkbox" id="same-tone" checked>
+          <label for="same-tone">Match tone of original email</label>
+        </div>
+      </div>
+      
+      <div id="email-result-container" class="email-result-container">
+        <label>Generated Reply:</label>
+        <div id="email-result" class="email-result"></div>
+      </div>
+      
+      <div class="email-actions">
+        <button id="email-cancel" class="email-button email-button-cancel">Cancel</button>
+        <button id="email-generate" class="email-button email-button-generate">Generate Reply</button>
+        <button id="email-use" class="email-button email-button-use" style="display: none;">Use This Reply</button>
+      </div>
+    </div>
+  </div>
+  
+  <div id="email-overlay" class="email-overlay"></div>
+
+  <script>
+    // Original email content
+    const originalEmail = document.querySelector('.gmail-body').innerText;
+    
+    // Show the AI instruction dialog
+    document.getElementById('ai-reply-button').addEventListener('click', () => {
+      document.getElementById('email-dialog').style.display = 'block';
+      document.getElementById('email-overlay').style.display = 'block';
+      document.getElementById('email-instruction').focus();
+    });
+    
+    // Hide the dialog
+    function hideDialog() {
+      document.getElementById('email-dialog').style.display = 'none';
+      document.getElementById('email-overlay').style.display = 'none';
+      document.getElementById('email-instruction').value = '';
+      document.getElementById('email-result-container').style.display = 'none';
+      document.getElementById('email-generate').style.display = 'inline-block';
+      document.getElementById('email-use').style.display = 'none';
+    }
+    
+    document.getElementById('email-close').addEventListener('click', hideDialog);
+    document.getElementById('email-cancel').addEventListener('click', hideDialog);
+    document.getElementById('email-overlay').addEventListener('click', hideDialog);
+    
+    // Generate AI reply
+    document.getElementById('email-generate').addEventListener('click', () => {
+      const instruction = document.getElementById('email-instruction').value.trim();
+      
+      if (!instruction) {
+        alert('Please provide instructions for the AI reply.');
+        return;
+      }
+      
+      // Show loading and result container
+      const resultContainer = document.getElementById('email-result-container');
+      resultContainer.style.display = 'block';
+      document.getElementById('email-result').innerHTML = `
+        <div class="loading">
+          <div class="loading-spinner"></div>
+        </div>
+      `;
+      
+      // Hide generate button
+      document.getElementById('email-generate').style.display = 'none';
+      
+      // Simulate API call delay
+      setTimeout(() => {
+        const sameLang = document.getElementById('same-language').checked;
+        const sameTone = document.getElementById('same-tone').checked;
+        
+        // Generate a sample response based on the instruction
+        let response = '';
+        
+        if (instruction.toLowerCase().includes('agree')) {
+          response = `Dear John,
+
+Thank you for your email regarding the project timeline. After reviewing your proposal, I agree that extending the timeline by two weeks is a reasonable approach. This will certainly help us ensure quality delivery while incorporating the additional client requests.
+
+I've reviewed the revised timeline you attached and it looks feasible. We don't foresee any issues with this adjustment.
+
+We appreciate your proactive approach to managing this project.
+
+Best regards,
+[Your Name]`;
+        } 
+        else if (instruction.toLowerCase().includes('alternative') || instruction.toLowerCase().includes('suggest')) {
+          response = `Dear John,
+
+Thank you for your email and the proposed timeline extension. While I understand the need for additional time to incorporate the extra features, I'd like to suggest an alternative approach.
+
+Instead of extending the entire timeline by two weeks, perhaps we could implement a phased delivery - delivering the core functionality on the original date and the additional features two weeks later. This would allow the client to start using the essential features while we perfect the extras.
+
+Please let me know your thoughts on this suggestion. I'm happy to discuss further if needed.
+
+Kind regards,
+[Your Name]`;
+        }
+        else {
+          response = `Dear John,
+
+Thank you for your email regarding the project timeline extension. I appreciate you taking the time to provide the revised schedule and explanation.
+
+I've reviewed the attached timeline and discussed it with the team. We understand the need for the additional two weeks to accommodate the client's feature requests while maintaining quality standards.
+
+We have no concerns with this adjustment and believe it's the right decision for the project's success. You'll have our formal feedback by Friday as requested.
+
+Best regards,
+[Your Name]`;
+        }
+        
+        document.getElementById('email-result').textContent = response;
+        document.getElementById('email-use').style.display = 'inline-block';
+      }, 1500);
+    });
+    
+    // Add Enter key press to generate reply
+    document.getElementById('email-instruction').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        document.getElementById('email-generate').click();
+      }
+    });
+    
+    // Use the generated reply
+    document.getElementById('email-use').addEventListener('click', () => {
+      const generatedReply = document.getElementById('email-result').textContent;
+      document.getElementById('compose-area').value = generatedReply;
+      hideDialog();
+    });
+  </script>
+</body>
+</html>
