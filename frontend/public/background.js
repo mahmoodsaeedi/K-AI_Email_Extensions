@@ -51,6 +51,37 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     // Return true to indicate we'll respond asynchronously
     return true;
   }
+  
+  // Process email reply
+  if (request.action === "processEmailReply") {
+    const { prompt, provider } = request;
+    
+    // Get API keys from storage
+    chrome.storage.sync.get(["openaiKey", "geminiKey", "defaultProvider"], async (result) => {
+      const apiKey = provider === "openai" ? result.openaiKey : 
+                    provider === "gemini" ? result.geminiKey : 
+                    result.defaultProvider === "openai" ? result.openaiKey : 
+                    result.geminiKey;
+      
+      let processedText = "";
+      let error = null;
+      
+      try {
+        if (provider === "openai" || (provider === "auto" && result.defaultProvider === "openai")) {
+          processedText = await processEmailWithOpenAI(prompt, apiKey);
+        } else {
+          processedText = await processEmailWithGemini(prompt, apiKey);
+        }
+      } catch (err) {
+        error = err.message;
+      }
+      
+      sendResponse({ processedText, error });
+    });
+    
+    // Return true to indicate we'll respond asynchronously
+    return true;
+  }
 });
 
 // Process text with OpenAI
