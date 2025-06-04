@@ -1,6 +1,6 @@
-# AI Text Assistant Chrome Extension
+# KAI Text Assistant Chrome Extension
 
-A Chrome extension that provides AI-powered text operations (translate, improve, summarize, simplify, adjust tone) using multiple AI providers (OpenAI, Google Gemini).
+KAI is a Chrome extension that provides AI-powered text operations (translate, improve, summarize, simplify, adjust tone) using multiple AI providers (OpenAI, Google Gemini).
 
 ## Features
 
