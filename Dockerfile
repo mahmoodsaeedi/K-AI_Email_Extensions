@@ -1,5 +1,5 @@
 # Stage 1: Build React App
-FROM node:24 AS frontend-build
+FROM node:26 AS frontend-build
 WORKDIR /app
 COPY frontend/ /app/
 RUN yarn install --frozen-lockfile && yarn build
