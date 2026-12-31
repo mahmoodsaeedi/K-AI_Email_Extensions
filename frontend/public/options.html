@@ -117,6 +117,7 @@
 <body>
   <div class="container">
     <h1>AI Text Assistant Settings</h1>
+    <p>Use your own restricted API keys. Keys are held only in this browser session and are cleared on restart. Selected text is sent to your chosen AI provider only after you choose an operation. Do not send sensitive or confidential text without permission.</p>
     
     <div id="message" class="message"></div>
     
@@ -131,13 +132,13 @@
     <div class="form-group">
       <label for="openaiKey">OpenAI API Key</label>
       <input type="password" id="openaiKey" placeholder="sk-...">
-      <div class="api-key-info">Get your API key from <a href="https://platform.openai.com/api-keys" target="_blank">OpenAI Dashboard</a></div>
+      <div class="api-key-info">Get your API key from <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">OpenAI Dashboard</a></div>
     </div>
     
     <div class="form-group">
       <label for="geminiKey">Google Gemini API Key</label>
       <input type="password" id="geminiKey" placeholder="AI...">
-      <div class="api-key-info">Get your API key from <a href="https://ai.google.dev/" target="_blank">Google AI Dashboard</a></div>
+      <div class="api-key-info">Get your API key from <a href="https://ai.google.dev/" target="_blank" rel="noopener noreferrer">Google AI Dashboard</a></div>
     </div>
     
     <div class="button-group">

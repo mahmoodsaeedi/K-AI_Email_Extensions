@@ -437,9 +437,10 @@ function setLoading(isLoading) {
 
 function showError(message) {
   const contentEl = document.getElementById('ai-text-assistant-results-content');
-  contentEl.innerHTML = `
-    <div class="ai-text-assistant-error">${message}</div>
-  `;
+  const error = document.createElement('div');
+  error.className = 'ai-text-assistant-error';
+  error.textContent = String(message);
+  contentEl.replaceChildren(error);
 }
 
 // Process the selected operation
@@ -479,60 +480,5 @@ function processOperation(operation) {
       titleEl.textContent = 'AI Assistant Result';
   }
   
-  // Get provider settings from storage
-  chrome.storage.sync.get('defaultProvider', (result) => {
-    const provider = result.defaultProvider || 'openai';
-    
-    // Send message to background script for processing
-    chrome.runtime.sendMessage({
-      action: 'processText',
-      text: selectedText,
-      operation: operation,
-      provider: provider
-    }, (response) => {
-      setLoading(false);
-      
-      if (response.error) {
-        showError(response.error);
-      } else {
-        document.getElementById('ai-text-assistant-results-content').textContent = response.processedText;
-      }
-    });
-  });
+  showError('Use the browser context menu in KAI 1.1.0.');
 }
-
-// Initialize
-document.addEventListener('mouseup', function(e) {
-  const selection = window.getSelection();
-  
-  if (selection.toString().trim().length > 0) {
-    selectedText = selection.toString().trim();
-    
-    // Don't show the menu if clicking on our own UI elements
-    if (e.target.closest('.ai-text-assistant-menu') || 
-        e.target.closest('.ai-text-assistant-results')) {
-      return;
-    }
-    
-    const rect = selection.getRangeAt(0).getBoundingClientRect();
-    const x = rect.left + (rect.width / 2) + window.scrollX;
-    const y = rect.bottom + window.scrollY;
-    
-    showMenu(x, y);
-  } else {
-    // Only hide the menu when clicking outside of it
-    if (!e.target.closest('.ai-text-assistant-menu')) {
-      hideMenu();
-    }
-  }
-});
-
-// Listen for messages from background script
-chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (request.action === "showMenu" && request.text) {
-    selectedText = request.text;
-    const x = Math.max(window.innerWidth / 2, 100);
-    const y = Math.max(window.innerHeight / 2, 100);
-    showMenu(x, y);
-  }
-});

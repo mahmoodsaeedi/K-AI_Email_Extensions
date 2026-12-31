@@ -1,30 +1,16 @@
-document.addEventListener('DOMContentLoaded', () => {
-  // Get status elements
-  const openaiStatus = document.getElementById('openai-status');
-  const geminiStatus = document.getElementById('gemini-status');
-  const defaultProviderEl = document.getElementById('default-provider');
-  
-  // Load API key status
-  chrome.storage.sync.get(['openaiKey', 'geminiKey', 'defaultProvider'], (result) => {
-    // Update OpenAI status
-    if (result.openaiKey) {
-      openaiStatus.textContent = 'Configured';
-      openaiStatus.className = 'status-indicator status-configured';
+'use strict';
+document.addEventListener('DOMContentLoaded', async () => {
+  document.getElementById('settings-button').addEventListener('click', () => chrome.runtime.openOptionsPage());
+  try {
+    const keys = await chrome.storage.session.get(['openaiKey', 'geminiKey']);
+    const prefs = await chrome.storage.local.get('defaultProvider');
+    for (const name of ['openai', 'gemini']) {
+      if (keys[`${name}Key`]) {
+        const node = document.getElementById(`${name}-status`);
+        node.textContent = 'Configured';
+        node.className = 'status-indicator status-configured';
+      }
     }
-    
-    // Update Gemini status
-    if (result.geminiKey) {
-      geminiStatus.textContent = 'Configured';
-      geminiStatus.className = 'status-indicator status-configured';
-    }
-    
-    // Update default provider
-    const defaultProvider = result.defaultProvider || 'openai';
-    defaultProviderEl.textContent = `Default: ${defaultProvider === 'openai' ? 'OpenAI' : 'Google Gemini'}`;
-  });
-  
-  // Settings button
-  document.getElementById('settings-button').addEventListener('click', () => {
-    chrome.runtime.openOptionsPage();
-  });
+    document.getElementById('default-provider').textContent = `Default: ${prefs.defaultProvider === 'gemini' ? 'Google Gemini' : 'OpenAI'}`;
+  } catch { document.getElementById('default-provider').textContent = 'Open Settings to configure keys.'; }
 });

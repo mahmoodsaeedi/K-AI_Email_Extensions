@@ -46,3 +46,14 @@ agenthub/agents/youtube/db
 venv/
 .venv/
 __pycache__/
+# Runtime credentials and generated authentication files
+.env
+.env.*
+!.env.example
+gha-creds-*.json
+**/gha-creds-*.json
+*.key
+*.p12
+*.pfx
+**/node_modules/
+**/build/

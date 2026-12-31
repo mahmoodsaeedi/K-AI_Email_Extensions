@@ -1,75 +1,67 @@
-from fastapi import FastAPI, APIRouter
-from dotenv import load_dotenv
-from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
+"""Optional status API: authenticated and disabled unless configured."""
 import os
-import logging
-from pathlib import Path
-from pydantic import BaseModel, Field
-from typing import List
+import secrets
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Annotated
+from contextlib import asynccontextmanager
 
+from dotenv import load_dotenv
+from fastapi import APIRouter, Depends, FastAPI, Header, HTTPException
+from pydantic import BaseModel, Field
+from starlette.middleware.cors import CORSMiddleware
 
-ROOT_DIR = Path(__file__).parent
-load_dotenv(ROOT_DIR / '.env')
+load_dotenv(Path(__file__).parent / '.env')
 
-# MongoDB connection
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
+@asynccontextmanager
+async def lifespan(app):
+    mongo_url = os.getenv('MONGO_URL')
+    client = None
+    if mongo_url and len(os.getenv('STATUS_API_TOKEN', '')) >= 32:
+        from pymongo import AsyncMongoClient
+        client = AsyncMongoClient(mongo_url, serverSelectionTimeoutMS=5000)
+    app.state.db = client[os.getenv('DB_NAME', 'kai')] if client is not None else None
+    try:
+        yield
+    finally:
+        if client is not None:
+            await client.close()
 
-# Create the main app without a prefix
-app = FastAPI()
+app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
+api_router = APIRouter(prefix='/api')
 
-# Create a router with the /api prefix
-api_router = APIRouter(prefix="/api")
+async def require_token(authorization: Annotated[str | None, Header()] = None):
+    expected = os.getenv('STATUS_API_TOKEN', '')
+    if len(expected) < 32 or not authorization or not secrets.compare_digest(authorization.encode(), ('Bearer ' + expected).encode()):
+        raise HTTPException(status_code=401, detail='Unauthorized')
+    if app.state.db is None:
+        raise HTTPException(status_code=503, detail='Status database not configured')
 
-
-# Define Models
 class StatusCheck(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=datetime.utcnow)
+    client_name: str = Field(min_length=1, max_length=100)
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
 class StatusCheckCreate(BaseModel):
-    client_name: str
+    client_name: str = Field(min_length=1, max_length=100)
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
+@api_router.get('/')
 async def root():
-    return {"message": "Hello World"}
+    return {'status': 'ok'}
 
-@api_router.post("/status", response_model=StatusCheck)
+@api_router.post('/status', response_model=StatusCheck, dependencies=[Depends(require_token)])
 async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.dict()
-    status_obj = StatusCheck(**status_dict)
-    _ = await db.status_checks.insert_one(status_obj.dict())
-    return status_obj
+    status = StatusCheck(**input.model_dump())
+    await app.state.db.status_checks.insert_one(status.model_dump())
+    return status
 
-@api_router.get("/status", response_model=List[StatusCheck])
+@api_router.get('/status', response_model=list[StatusCheck], dependencies=[Depends(require_token)])
 async def get_status_checks():
-    status_checks = await db.status_checks.find().to_list(1000)
-    return [StatusCheck(**status_check) for status_check in status_checks]
+    rows = await app.state.db.status_checks.find({}, {'_id': 0}).sort('timestamp', -1).to_list(100)
+    return [StatusCheck(**row) for row in rows]
 
-# Include the router in the main app
 app.include_router(api_router)
-
-app.add_middleware(
-    CORSMiddleware,
-    allow_credentials=True,
-    allow_origins=["*"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
-
-@app.on_event("shutdown")
-async def shutdown_db_client():
-    client.close()
+origins = [o.strip() for o in os.getenv('ALLOWED_ORIGINS', '').split(',') if o.strip().startswith(('https://', 'http://localhost:', 'http://127.0.0.1:')) and '*' not in o]
+if origins:
+    app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=False, allow_methods=['GET', 'POST'], allow_headers=['Authorization', 'Content-Type'])

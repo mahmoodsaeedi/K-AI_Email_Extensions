@@ -1,13 +1,12 @@
 # Start with Python base image
 FROM python:3.11-slim
 
-ARG GITHUB_TOKEN
 ARG PLUGIN_LIB_TAG
 # Set environment variables
 ENV PYTHONUNBUFFERED=1 \
     DEBIAN_FRONTEND=noninteractive \
     PIP_NO_INPUT=1 \
-    NODE_VERSION=20 \
+    NODE_VERSION=24 \
     NEXT_TELEMETRY_DISABLED=1
 
 # Install system dependencies including Node.js
@@ -106,7 +105,11 @@ RUN npm i -g yarn
 # COPY frontend/package.json frontend/yarn.lock ./
 RUN yarn install
 
-RUN pip install "git+https://${GITHUB_TOKEN}@github.com/emergentbase/emergent.git@${PLUGIN_LIB_TAG}#subdirectory=plugin_library"
+# Supply github_token as a BuildKit secret, not a build argument.
+RUN --mount=type=secret,id=github_token,required=true \
+    GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader \
+    GIT_CONFIG_VALUE_0="Authorization: Basic $(printf 'x-access-token:%s' "$(cat /run/secrets/github_token)" | base64 | tr -d '\n')" \
+    pip install "git+https://github.com/emergentbase/emergent.git@${PLUGIN_LIB_TAG}#subdirectory=plugin_library"
 
 # # Install ESLint packages globally
 # RUN yarn install -g @eslint/js@9.20.0 eslint@9.20.0 eslint-plugin-react@7.37.4 globals@15.14.0 \

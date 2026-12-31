@@ -6,3 +6,12 @@ __pycache__
 *.pyc
 *.pyo
 .DS_Store
+
+**/.env
+**/.env.*
+**/gha-creds-*.json
+gha-creds-*.json
+**/*.pem
+**/*.key
+**/node_modules
+**/build

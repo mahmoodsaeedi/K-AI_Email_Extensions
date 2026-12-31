@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import "./App.css";
 
 function App() {
@@ -10,29 +10,33 @@ function App() {
   // Load saved settings
   useEffect(() => {
     // Check if we're in a Chrome extension environment
-    if (typeof chrome !== 'undefined' && chrome.storage) {
-      chrome.storage.sync.get(['openaiKey', 'geminiKey', 'defaultProvider'], (result) => {
-        setOpenaiKey(result.openaiKey || '');
-        setGeminiKey(result.geminiKey || '');
-        setDefaultProvider(result.defaultProvider || 'openai');
-      });
+    if (typeof chrome !== 'undefined' && chrome.storage?.session) {
+      Promise.all([chrome.storage.session.get(['openaiKey', 'geminiKey']), chrome.storage.local.get('defaultProvider')]).then(([keys, prefs]) => {
+        setOpenaiKey(keys.openaiKey || '');
+        setGeminiKey(keys.geminiKey || '');
+        setDefaultProvider(prefs.defaultProvider === 'gemini' ? 'gemini' : 'openai');
+      }).catch(() => setSaveStatus('Unable to load extension settings.'));
     }
   }, []);
 
   // Save settings
-  const saveSettings = () => {
-    if (typeof chrome !== 'undefined' && chrome.storage) {
-      chrome.storage.sync.set({
-        openaiKey,
-        geminiKey,
-        defaultProvider
-      }, () => {
-        setSaveStatus("Settings saved successfully!");
-        setTimeout(() => setSaveStatus(""), 3000);
-      });
+  const saveSettings = async () => {
+    if (typeof chrome === 'undefined' || !chrome.storage?.session) {
+      setSaveStatus('Install the extension to configure API keys.'); return;
     }
+    try {
+      await chrome.storage.session.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
+      await chrome.storage.sync.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
+      await chrome.storage.session.set({ openaiKey: openaiKey.trim(), geminiKey: geminiKey.trim() });
+      await chrome.storage.local.set({ defaultProvider });
+      await chrome.storage.sync.remove(['openaiKey', 'geminiKey']);
+      setSaveStatus('Settings saved for this browser session.');
+    } catch { setSaveStatus('Unable to save settings.'); }
   };
 
+  if (typeof chrome === 'undefined' || !chrome.storage?.session) {
+    return <main className="app-container"><h1>KAI Text Assistant</h1><p>AI-powered text transformations using your own provider. Install the extension to configure keys; this public demo does not collect credentials.</p><a href="test_page.html">Open simulated demo</a></main>;
+  }
   return (
     <div className="app-container">
       <div className="header">
@@ -45,6 +49,7 @@ function App() {
       )}
 
       <div className="settings-container">
+        <p>Keys are held only for the browser session. Selected text is sent to the configured AI provider only after you choose an operation.</p>
         <div className="form-group">
           <label htmlFor="defaultProvider">Default AI Provider</label>
           <select 
@@ -93,9 +98,9 @@ function App() {
         <p>
           1. Configure your API keys above<br />
           2. Select text on any webpage<br />
-          3. Use the popup menu or right-click context menu<br />
+          3. Right-click and choose AI Text Assistant<br />
           4. Choose an operation (Translate, Improve, etc.)<br />
-          5. View the AI-processed result
+          5. View the AI-processed result in an extension tab
         </p>
       </div>
     </div>

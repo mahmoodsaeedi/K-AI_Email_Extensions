@@ -35,8 +35,16 @@ if [ -d "/app/frontend" ]; then
     echo "REACT_APP_BACKEND_URL=${preview_endpoint}" >> /app/frontend/.env
 fi
 
-# Directly set the password in the supervisor config file
-sed -i "s|environment=PASSWORD=\".*\"|environment=PASSWORD=\"${code_server_password}\"|" /etc/supervisor/conf.d/supervisord_code_server.conf
+# Write the runtime-only password using safe serialization instead of shell substitution.
+python - <<'PYCONFIG'
+import json, os, pathlib
+path = pathlib.Path('/root/.config/code-server/config.yaml')
+config = {'bind-addr': '127.0.0.1:1111', 'auth': 'password', 'cert': False, 'password': os.environ['code_server_password']}
+fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+with os.fdopen(fd, 'w') as stream:
+    json.dump(config, stream)
+os.chmod(path, 0o600)
+PYCONFIG
 
 nohup e1_monitor ${run_id} ${base_url} --interval ${monitor_polling_interval} > /var/log/monitor.log 2>&1 &
 

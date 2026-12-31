@@ -12,19 +12,21 @@ KAI is a Chrome extension that provides AI-powered text operations (translate, i
   - Simplify complex text
   - Adjust tone (formal or casual)
 - **User-friendly Interface**:
-  - Select text → See popup menu → Choose operation → View results
+  - Select text → Right-click → Choose operation → View results in an extension tab
   - Minimalist design with line icons
-  - Results displayed in popup (not just copied to clipboard)
+  - Results displayed in an extension-owned tab (not just copied to clipboard)
 - **Configuration**:
   - Set default AI provider
   - Configure API keys for each provider
 
 ## Installation
 
+Requires Node.js 22.12+ (Node.js 24 recommended). The build uses Vite.
+
 ### For Development
 
 1. Clone this repository
-2. Run `yarn install` to install dependencies
+2. Change to `frontend/` and run `yarn install` to install dependencies
 3. Run `yarn build` to build the extension
 4. Open Chrome and navigate to `chrome://extensions/`
 5. Enable "Developer mode" in the top-right corner
@@ -51,17 +53,17 @@ KAI is a Chrome extension that provides AI-powered text operations (translate, i
 ## Usage
 
 1. Select text on any webpage
-2. A popup menu will appear near your selection
+2. Right-click and choose “AI Text Assistant — send selection to AI”
 3. Choose an operation:
    - Improve Text
    - Translate (English, German, Persian)
    - Summarize
    - Simplify
    - Adjust Tone (Formal, Casual)
-4. View the processed result in a popup
+4. View the result in a private extension tab
 5. Copy to clipboard if desired
 
-Alternatively, right-click on selected text and choose "AI Text Assistant" from the context menu.
+The extension does not automatically read pages or send selected text until you choose an operation.
 
 ## Demo
 
@@ -70,8 +72,9 @@ To see a demonstration of how the extension works without installing it, open `t
 ## Building from Source
 
 ```bash
+cd frontend
 # Install dependencies
-yarn install
+yarn install --frozen-lockfile
 
 # Build the extension
 yarn build
@@ -87,3 +90,11 @@ MIT
 
 - [React](https://reactjs.org/)
 - [Chrome Extension API](https://developer.chrome.com/docs/extensions/)
+
+## Security and privacy
+
+API keys are session-only (re-enter them after restarting Chrome). Previously synced keys are removed on upgrade; rotate those old keys in your provider dashboard. Only the chosen text is sent to the selected provider when you explicitly choose an operation. No telemetry is included. Do not send confidential or regulated data without permission. The optional status API is not needed for extension operation and requires a separately configured bearer token. See [SECURITY.md](SECURITY.md) for deployment guidance. Model availability depends on your provider account; this is a portfolio prototype.
+
+### Security checks
+
+Run `cd frontend && yarn test` for extension checks and `python -m unittest tests.test_backend_security` from the repository root with backend and test requirements installed.

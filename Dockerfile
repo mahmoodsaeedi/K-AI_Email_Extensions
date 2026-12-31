@@ -1,21 +1,13 @@
 # Stage 1: Build React App
-FROM node:20 AS frontend-build
-ARG FRONTEND_ENV
-ENV FRONTEND_ENV=${FRONTEND_ENV}
+FROM node:24 AS frontend-build
 WORKDIR /app
 COPY frontend/ /app/
-RUN rm /app/.env
-RUN touch /app/.env
-RUN echo "${FRONTEND_ENV}" | tr ',' '\n' > /app/.env
-RUN cat /app/.env
 RUN yarn install --frozen-lockfile && yarn build
 
 # Stage 2: Install Python Backend
-FROM python:3.11-slim as backend
+FROM python:3.11-slim AS backend
 WORKDIR /app
 COPY backend/ /app/
-RUN rm /app/.env
-RUN pip install --no-cache-dir -r requirements.txt
 
 # Stage 3: Final Image
 FROM nginx:stable-alpine

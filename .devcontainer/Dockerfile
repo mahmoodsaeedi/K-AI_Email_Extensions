@@ -5,7 +5,7 @@ FROM python:3.11-slim
 ENV PYTHONUNBUFFERED=1 \
     DEBIAN_FRONTEND=noninteractive \
     PIP_NO_INPUT=1 \
-    NODE_VERSION=18 \
+    NODE_VERSION=24 \
     NEXT_TELEMETRY_DISABLED=1
 
 # Install system dependencies including Node.js
