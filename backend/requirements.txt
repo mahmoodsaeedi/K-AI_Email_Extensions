@@ -1,6 +1,6 @@
 # Runtime dependencies only; test/dev tools are in the root environment.
 fastapi>=0.141.1,<1
 uvicorn>=0.52.1,<1
-pymongo>=4.15.5,<5
+pymongo>=4.20.3,<5
 python-dotenv>=1.2.2,<2
 pydantic>=2.13.4,<3
