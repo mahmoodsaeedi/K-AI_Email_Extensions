@@ -4,15 +4,83 @@ updates:
     directory: /frontend
     schedule:
       interval: weekly
+    groups:
+      frontend-routine:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+      frontend-major:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - major
+      frontend-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
   - package-ecosystem: pip
     directory: /backend
     schedule:
       interval: weekly
+    groups:
+      backend-routine:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+      backend-major:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - major
+      backend-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
   - package-ecosystem: pip
     directory: /
     schedule:
       interval: weekly
+    groups:
+      development-routine:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+      development-major:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - major
+      development-security:
+        applies-to: security-updates
+        patterns:
+          - "*"
   - package-ecosystem: docker
     directory: /
     schedule:
       interval: weekly
+    groups:
+      images-routine:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+      images-major:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - major
