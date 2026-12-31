@@ -8,7 +8,7 @@ cryptography>=42.0.8
 python-dotenv>=1.0.1
 litellm>=1.52.3
 langsmith>=0.1.142
-kubernetes==29.0.0
+kubernetes==37.0.3
 paramiko==3.4.0
 tenacity==8.2.3
 python-json-logger==2.0.7
